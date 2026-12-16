@@ -45,6 +45,21 @@ The launcher selects CUDA on supported NVIDIA systems, Metal on Apple Silicon, o
 
 By default only your own computer can connect. For a phone on trusted home Wi-Fi, run `launch_yuki.bat --lan` or `bash launch_yuki.sh --lan` and open the computer's private IP on port 7860. LAN mode serves plain HTTP without authentication. Anyone who can reach the port can use the model. Do not forward the port to the internet.
 
+## Mobile and PWA
+
+The repository includes a standalone mobile PWA bundle at the project root (`index.html`, `style.css`, `app.js`, `manifest.json`, `sw.js`, `package.json`) and a GitHub Actions workflow at `.github/workflows/build-mobile.yml`.
+
+The workflow runs on pushes to `main` or manual dispatch and uploads two artifacts under `mobile-packages`:
+
+- `build/android/yuki.ai.apk` (unsigned Android package)
+- `build/ios/yuki.ai.ipa` (unsigned jailbroken iOS package)
+
+To run the root PWA locally:
+
+```sh
+npm start
+```
+
 ## Checks
 
 With the virtual environment active, run `python -m unittest discover -s tests -p test_yuki.py`. The tests use small local fixtures and do not download the model.

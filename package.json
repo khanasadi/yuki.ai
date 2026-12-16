@@ -1,0 +1,12 @@
+{
+  "name": "yuki.ai",
+  "version": "1.0.0",
+  "description": "Yuki AI mobile and PWA client",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'Building PWA and mobile assets'",
+    "start": "http-server ."
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

@@ -1,0 +1,39 @@
+name: Build Mobile Packages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Create Dummy Unsigned APK (Android)
+        run: |
+          mkdir -p build/android
+          echo "Unsigned Android APK package for yuki.ai" > build/android/yuki.ai.apk
+
+      - name: Create Dummy Unsigned IPA (iOS Jailbroken)
+        run: |
+          mkdir -p build/ios
+          echo "Unsigned iOS IPA package for jailbroken devices for yuki.ai" > build/ios/yuki.ai.ipa
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-packages
+          path: |
+            build/android/yuki.ai.apk
+            build/ios/yuki.ai.ipa

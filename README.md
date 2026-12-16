@@ -1,97 +1,52 @@
 # yuki.ai
 
-A small, standalone language model that runs entirely on your own computer. No accounts, no API keys, no internet connection needed after setup.
+A local coding and chat assistant. Ask Yuki to debug a function, explain an error, draft an email or carry a conversation across several turns. It runs [Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF) in Q4_K_M format through llama-cpp-python. No API key or subscription required.
 
-The model is a 43.3M-parameter decoder-only Transformer (RoPE, RMSNorm, SwiGLU, KV-cached generation) trained from scratch in PyTorch on the TinyStories dataset with a custom 4,096-token ByteLevel BPE tokenizer. It writes short, simple stories in the TinyStories style.
+## Run from source
 
-## Run it in two steps
+Use 64-bit Python 3.11 or newer and Git. Leave about 10 GB free for dependencies and the model.
 
-Step 1: clone the repo and open the folder.
+1. Clone the project:
 
-```
-git clone https://github.com/khanasadi/yuki.ai.git
-cd yuki.ai
-```
+   ```sh
+   git clone --depth 1 https://github.com/khanasadi/yuki.ai.git
+   cd yuki.ai
+   ```
 
-Step 2: run the launcher for your system.
+2. Run `launch_yuki.bat` on Windows or `bash launch_yuki.sh` on macOS and Linux. The launcher sets up a virtual environment and opens http://127.0.0.1:7860 in your browser.
 
-Windows: double-click `launch_yuki.bat`, or run it from a terminal.
+The first launch downloads a 4.68 GB file from Hugging Face into `models/`. The progress bar shows downloaded bytes. Retry resumes an interrupted transfer when the server supports it. The app checks SHA-256 before loading. Later launches use local files. You can also put the exact file `qwen2.5-coder-7b-instruct-q4_k_m.gguf` there yourself. The pinned revision and checksum are in `llama_engine.py`.
 
-Mac and Linux:
+## Windows desktop
 
-```
-bash launch_yuki.sh
-```
+If you have the packaged folder, open `yuki.ai.exe`. Keep `_internal` beside it. You do not need Python. Use a writable folder and the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The desktop app stores its model in `models/` beside the executable. Closing the window shuts down its server and unloads the model. Close the browser server before launching the desktop app since both use port 7860.
 
-The launcher creates a `.venv`, installs the Python dependencies, starts a local server at http://127.0.0.1:7860, and opens the chat in your browser. The app binds to 127.0.0.1 only, so nothing is exposed to your network.
+To build the NVIDIA version from the project root on Windows x64 with an up-to-date NVIDIA driver:
 
-Prefer doing it by hand?
-
-```
+```powershell
 python -m venv .venv
-.venv\Scripts\activate        (Windows)      source .venv/bin/activate        (Mac/Linux)
-pip install -r requirements.txt
-python app.py --open
+.\.venv\Scripts\python.exe bootstrap.py
+.\.venv\Scripts\python.exe -m pip install pywebview==6.2.1 pyinstaller==6.22.3
+.\build_windows.bat
 ```
 
-## What runs where
+The output is `dist/yuki.ai/yuki.ai.exe`. Copy the whole `dist/yuki.ai` directory, not just the executable. The model is not part of the build.
 
-The app picks the best device on your machine automatically:
+## Using Yuki
 
-- NVIDIA GPU: uses CUDA with FP16 inference. For the fastest setup, install the CUDA build of PyTorch first:
-  `pip install torch --index-url https://download.pytorch.org/whl/cu126`
-- Apple Silicon Mac: uses MPS through the standard PyPI `torch` package.
-- Everything else: falls back to CPU and converts the FP16 weights to float32 automatically, so it runs on any laptop.
+- Press Enter to send or Shift+Enter for another line. Stop keeps the partial answer. Copy Code copies the contents of a code block.
+- Open Controls to edit the system prompt, choose a preset, or adjust Temperature, Top-K, Top-P and Max Tokens. Lower temperature for repeatable code suggestions.
+- History and preferences live in local browser storage, separately for each browser profile. New chat starts a separate conversation. Delete a chat from the sidebar to remove its saved copy.
+- The 8192-token context includes the system prompt and space for a reply. Older turns drop out of the model's input first, not out of saved history. Yuki sees the text you send, not the files on your computer.
 
-`yuki_ai.pt` (about 86 MB) already ships in this repo, so there is nothing to download or export before your first chat.
+## Hardware and network
 
-## The web app
+The launcher selects CUDA on supported NVIDIA systems, Metal on Apple Silicon, or a CPU wheel. GPU mode requests all layers on the GPU. To use CPU only, set `YUKI_CPU=1` before launching. If there is no wheel for your platform, install [llama-cpp-python from source](https://github.com/abetlen/llama-cpp-python#installation) in a virtual environment, run `python -m pip install -r requirements.txt`, then `python app.py --open`.
 
-Dark-mode interface with live token streaming, a tokens-per-second counter, and a stop button.
+By default only your own computer can connect. For a phone on trusted home Wi-Fi, run `launch_yuki.bat --lan` or `bash launch_yuki.sh --lan` and open the computer's private IP on port 7860. LAN mode serves plain HTTP without authentication. Anyone who can reach the port can use the model. Do not forward the port to the internet.
 
-- Temperature, Top-K, Top-P, and Max Tokens sliders, plus Balanced, Creative, Focused, and Greedy presets.
-- New Chat / Reset clears the conversation and the KV cache.
-- Model info panel shows the checkpoint, parameter count, device, and validation loss.
+## Checks
 
-A terminal chat is also included:
+With the virtual environment active, run `python -m unittest discover -s tests -p test_yuki.py`. The tests use small local fixtures and do not download the model.
 
-```
-python chat.py
-python chat.py --prompt "Once upon a time, there was a little fox." --temp 0.8 --max-tokens 150
-```
-
-Inside the REPL: `/temp`, `/topk`, `/topp`, `/maxtokens`, `/continue`, `/reset`, `/settings`, `/quit`.
-
-## Repo layout
-
-| File | Purpose |
-| --- | --- |
-| `app.py` | Local web app (FastAPI, SSE streaming, KV cache) |
-| `launch_yuki.bat` / `launch_yuki.sh` | One-click launchers that set up the venv and start the app |
-| `yuki_ai.pt` | Pure FP16 inference weights (optimizer state stripped, under GitHub's 100 MB limit) |
-| `tokenizer/tokenizer.json` | Custom ByteLevel BPE tokenizer |
-| `chat.py` | Terminal chat and one-shot generation |
-| `model.py`, `config.py` | Transformer architecture and configuration |
-| `train.py` | FP16/BF16 mixed-precision training loop |
-| `setup_data.py` | Downloads TinyStories, trains the tokenizer, builds binary token files |
-| `export_weights.py` | Strips `my_ai.pt` down to FP16 `yuki_ai.pt` |
-| `tests/test_smoke.py` | Unit and integration smoke tests |
-
-## Train your own model (optional)
-
-If you want to retrain or fine-tune from scratch instead of using the shipped weights:
-
-```
-python setup_data.py --max-train-mb 200     # quick start, about 52M tokens
-python setup_data.py                        # full TinyStories, about 1.9 GB
-python train.py                             # 5000 steps, about 1 hour on an RTX 2070 Super
-python export_weights.py                    # rebuilds yuki_ai.pt from my_ai.pt
-```
-
-`my_ai.pt` (training checkpoint with optimizer state) is not committed; `data/` downloads and `.venv/` are ignored by `.gitignore`.
-
-## Notes
-
-- `requirements.txt` pins `tokenizers` below 1.0.0 because the 1.0 release removed the trainer API this project uses.
-- On Windows with Python 3.15 and torch 2.14.x, `train.py` exits via `os._exit` to sidestep a known wheel teardown crash. Inference scripts are unaffected.
-- `torch.compile` is optional. It turns on automatically when Triton and MSVC Build Tools are present, and falls back to eager mode otherwise.
+Markdown, sanitization and highlighting run locally with Marked, DOMPurify and highlight.js. Their license files are in `webui/`.

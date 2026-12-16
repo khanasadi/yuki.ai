@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d0f">
+  <title>yuki.ai</title>
+  <link rel="stylesheet" href="/static/highlight.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/marked.min.js"></script>
+  <script defer src="/static/purify.min.js"></script>
+  <script defer src="/static/highlight.min.js"></script>
+  <script defer src="/static/ui.js"></script>
+</head>
+<body>
+  <aside id="sidebar" aria-label="Chats">
+    <div class="brand"><i data-icon="snow"></i>yuki<span>.ai</span><button id="collapse" title="Collapse sidebar" aria-label="Collapse sidebar"><i data-icon="panel"></i></button></div>
+    <button id="new"><i data-icon="plus"></i>New chat</button>
+    <div class="starters"><button data-prompt="Review this code for bugs and suggest a fix:
+">Review code</button><button data-prompt="Help me plan ">Plan a task</button></div>
+    <h2>Recent chats</h2>
+    <nav id="history"></nav>
+    <footer>
+      <div class="runtime"><b class="dot"></b><div><strong id="model">Local model</strong><small><span id="hardware">Connecting</span><span id="speed"></span></small></div></div>
+      <button data-settings><i data-icon="settings"></i>Settings</button>
+    </footer>
+  </aside>
+  <button id="shade" aria-label="Close sidebar"></button>
+  <main>
+    <header>
+      <button id="expand" aria-label="Open sidebar" title="Open sidebar"><i data-icon="panel"></i></button>
+      <strong id="title">New chat</strong>
+      <button id="mobileNew" title="New chat" aria-label="New chat"><i data-icon="plus"></i></button>
+      <button data-settings aria-label="Controls"><i data-icon="sliders"></i><span>Controls</span></button>
+    </header>
+    <section id="scroll" aria-label="Conversation" tabindex="0">
+      <div id="welcome">
+        <canvas aria-hidden="true" id="orb"></canvas>
+        <h1>Hi, I’m <span>Yuki.</span></h1>
+        <p>What can I help you with?</p>
+        <div id="ideas">
+          <button data-prompt="Brainstorm five original ideas for a weekend project."><i data-icon="bulb"></i>Brainstorm</button>
+          <button data-prompt="Help me write a short email about "><i data-icon="pen"></i>Write</button>
+          <button data-prompt="Explain this in simple terms: "><i data-icon="book"></i>Explain</button>
+          <button data-prompt="Help me debug this code:\n"><i data-icon="code"></i>Code</button>
+        </div>
+      </div>
+      <div id="messages"></div>
+    </section>
+    <div id="dock">
+      <button id="jump" hidden aria-label="Scroll to latest"><i data-icon="arrow"></i></button>
+      <div id="progress" role="status"><div><span id="phase">Connecting to Yuki...</span><span id="bytes"></span><button id="retry" hidden>Retry</button></div><progress></progress></div>
+      <form id="composer">
+        <textarea id="input" rows="1" aria-label="Message Yuki" placeholder="Message Yuki..." autofocus></textarea>
+        <button id="send" type="submit" aria-label="Send message" title="Send message" disabled><i data-icon="arrow"></i></button>
+      </form>
+      <div class="hints"><span><b class="dot"></b><span id="state">Connecting</span></span><span id="stats"></span><span id="keys">Enter to send &nbsp;·&nbsp; Shift + Enter for new line</span></div>
+    </div>
+  </main>
+  <dialog id="settings" aria-labelledby="heading">
+    <header><strong id="heading">Parameters</strong><button id="close" aria-label="Close settings"><i data-icon="close"></i></button></header>
+    <div class="options">
+      <label for="prompt">System prompt</label>
+      <textarea id="prompt" rows="4" placeholder="How should Yuki respond?"></textarea>
+      <h2>Presets</h2><div id="presets"></div>
+      <div id="ranges"></div>
+      <label class="toggle"><input type="checkbox" id="showStats">Show generation stats</label>
+      <div class="actions"><button id="reset">Reset defaults</button><button id="done">Done</button></div>
+    </div>
+  </dialog>
+  <dialog id="confirm"><h3>Delete chat?</h3><p>This conversation will be permanently removed from this device.</p><div class="actions"><button id="cancel">Cancel</button><button id="remove">Delete</button></div></dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

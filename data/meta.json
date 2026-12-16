@@ -1,0 +1,14 @@
+{
+  "dataset": "tinystories",
+  "vocab_size": 4096,
+  "dtype": "uint16",
+  "unk_id": 0,
+  "pad_id": 1,
+  "bos_id": 2,
+  "eos_id": 3,
+  "train_tokens": 52261900,
+  "train_stories": 229536,
+  "val_tokens": 4823502,
+  "val_stories": 21990,
+  "tokenizer_path": "tokenizer\\tokenizer.json"
+}

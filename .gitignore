@@ -1,0 +1,32 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Raw datasets & binary token caches
+data/*.bin
+data/*.tmp
+data/*.txt
+data/raw/
+
+# Heavy training checkpoint (includes optimizer state, ~519 MB > GitHub 100 MB limit)
+my_ai.pt
+*.pt.tmp
+
+# Training logs
+train_log.txt
+*.log
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Keep distributable inference weights & custom tokenizer
+!yuki_ai.pt
+!tokenizer/tokenizer.json
